@@ -18,18 +18,22 @@
 > Code is available on request.
 
 **Contents:** Why I built it · What it can do · Real output · Demo · How it works · Skills and tools · Results · Privacy ·
-Who it can help · Limitations
+First real users · Who it can help · Limitations
 
 ---
 
 ## 🎯 Why I built it
 
-I wanted something like Siri on my Windows laptop: say its name, ask, and get an answer, without opening a terminal or pressing a key.
+My grandparents love watching YouTube on the laptop, but they aren't comfortable with technology. I built Olvis with them in mind:
+no typing and no menus. They can just say *"Hey Olvis"* and ask in Telugu or English.
+My grandparents and my friends' grandparents are testing it now.
+
 Four goals shaped it:
 
 1. **Hands-free.** It starts with the laptop and is always ready.
 2. **Free and local AI.** The brain runs on my own laptop, with no paid AI subscription.
 3. **Speaks my language.** It understands Telugu as well as English, and answers in everyday Hyderabadi Telugu instead of formal Telugu.
+   Important things like the time, date and weather can always be spoken in Telugu, even when the question is in English.
 4. **Useful and safe.** It opens apps and does real tasks, but can't run arbitrary commands.
 
 It also became a way to learn how speech recognition, wake words and local language models behave on ordinary hardware, by measuring them.
@@ -41,6 +45,7 @@ It also became a way to learn how speech recognition, wake words and local langu
 - **Always ready, hands-free.** Starts with Windows. There's no window to open and no button to press: just say *"Hey Olvis"*.
 - **Bilingual, including mixed speech.** It understands English and Telugu and replies in casual Hyderabadi Telugu
   mixed with English words, the way people actually talk ("Okay, YouTube open చేస్తున్నా").
+- **Telugu for the important things.** One setting makes the time, date and weather always come out in simple spoken Telugu.
 - **A private brain.** The language model (Gemma 3 4B) runs **on the laptop** through Ollama. There's no cloud AI subscription.
 - **Shows its state.** A small on-screen orb glows blue when listening, purple when thinking and green when speaking.
 - **Does real tasks:** apps, websites, YouTube, weather, timers, reminders, volume, media, screenshots and locking the screen.
@@ -91,7 +96,21 @@ meet you."* The language detector was 96% sure it was English. Checking the Telu
 
 ## 🎬 Demo
 
-A video of Olvis in use, in English and Telugu, is coming soon. Until then, the replies above are real output from the assistant.
+[![Watch the Olvis demo](assets/demo_poster.png)](assets/olvis_demo.mp4)
+
+▶️ **[Watch the demo video](assets/olvis_demo.mp4)** (1 min, with captions and English translations)
+
+*A real session, edited: waiting time is shortened, the desktop background is replaced, my city is hidden, one request is left out, and
+Olvis's replies are re-voiced from its log because the microphone recorded them poorly.*
+
+**How the Telugu setting came about:** in this recording I asked for the time in English, and the voice read it out in Telugu. That
+wasn't planned, but I realized it was exactly what my grandparents would find easier, so I turned it into a proper setting for the time,
+date and weather:
+
+| Request | Setting off | Setting on |
+|---|---|---|
+| "What time is it?" | "It's 7:06 AM" | "ఇప్పుడు టైమ్ ఉదయం 7:06." |
+| "What's the date?" | "Today is Thursday, December 24." | "ఈరోజు గురువారం, December 24." |
 
 ---
 
@@ -268,6 +287,7 @@ These exclude the time spent hearing the request and producing the voice.*
 | Two language models loaded at once left only 1.7 GB of RAM free | One shared model for both languages |
 | The model re-read a ~360-token Telugu prompt every time, about 9 s on CPU | Prompt cut to ~95 tokens |
 | Nothing was spoken until the whole Telugu answer was written | Speech starts after the first sentence |
+| The AI model translated every Telugu weather answer, which took about 15 s in the demo session | Ready-made Telugu sentences for time, date and weather, with no AI call |
 | Everyday phrases went through the AI model | Instant replies for common small talk and commands |
 | A local voice model loaded at every start | Loaded only when the online voice fails |
 
@@ -293,9 +313,24 @@ high-frequency noise after 1.3 s.*
 
 ---
 
+## 👵 First real users
+
+My grandparents and my friends' grandparents have been trying Olvis for everyday things:
+
+| What they did | Example |
+|---|---|
+| Watched YouTube | Asked it to open Anamika videos on YouTube |
+| Checked the weather | Asked what the weather is like |
+| Had some fun | Asked for jokes and just chatted with it |
+
+**Waking it up:** "Hey Olvis" worked about 4 times out of 5. This is an informal count from casual use, separate from the measured tests
+in [Results](#-results).
+
+---
+
 ## 🤝 Who can it help?
 
-Olvis was built as a personal assistant and has only been used by me so far. The same design (hands-free, spoken, in your own
+Olvis was built as a personal assistant and is being tested by my grandparents and my friends' grandparents. The same design (hands-free, spoken, in your own
 language) could help many other people:
 
 | Who | How it could help |
@@ -338,9 +373,9 @@ Olvis is built to be customized:
 ## 🚧 Limitations & roadmap
 
 **Current limitations**
-- About 1 in 3 "Hey Olvis" attempts were missed in testing.
+- "Hey Olvis" is sometimes missed: about 1 in 3 attempts in my recorded test, and about 1 in 5 in casual use by my first testers.
 - Questions take several seconds on a laptop CPU, and the 4B model can get facts wrong, especially in Telugu.
-- Test sets are small and cover one speaker, so results may differ for other voices.
+- The measured results come from small test sets with only my voice as the user, so they may differ for other voices, including older speakers.
 - The neural voice needs internet. Offline, a simpler local voice is used.
 - Windows only.
 
