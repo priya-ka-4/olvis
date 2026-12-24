@@ -17,9 +17,22 @@
 > **Source code is private.** This repository showcases the design, the measured results and what Olvis can do.
 > Code is available on request.
 
-**Contents:** [What it can do](#%EF%B8%8F-what-olvis-can-do) · [Real output](#-real-output) · [How it works](#-how-it-works) ·
-[What I used and how](#-what-i-used-and-how) · [Results](#-results) · [Privacy](#-privacy--safety-by-design) ·
-[Who it can help](#-who-can-it-help) · [Limitations](#-limitations--roadmap)
+**Contents:** Why I built it · What it can do · Real output · Demo · How it works · Skills and tools · Results · Privacy ·
+Who it can help · Limitations
+
+---
+
+## 🎯 Why I built it
+
+I wanted something like Siri on my Windows laptop: say its name, ask, and get an answer, without opening a terminal or pressing a key.
+Four goals shaped it:
+
+1. **Hands-free.** It starts with the laptop and is always ready.
+2. **Free and local AI.** The brain runs on my own laptop, with no paid AI subscription.
+3. **Speaks my language.** It understands Telugu as well as English, and answers in everyday Hyderabadi Telugu instead of formal Telugu.
+4. **Useful and safe.** It opens apps and does real tasks, but can't run arbitrary commands.
+
+It also became a way to learn how speech recognition, wake words and local language models behave on ordinary hardware, by measuring them.
 
 ---
 
@@ -76,6 +89,12 @@ meet you."* The language detector was 96% sure it was English. Checking the Telu
 
 ---
 
+## 🎬 Demo
+
+A video of Olvis in use, in English and Telugu, is coming soon. Until then, the replies above are real output from the assistant.
+
+---
+
 ## 🧠 How it works
 
 ```mermaid
@@ -113,6 +132,24 @@ flowchart LR
    are translated to English first). Everything else goes to the local language model.
 6. **Answering.** Replies are streamed: the first sentence is spoken while the rest is still being generated.
 
+### One request, start to finish
+
+What happens when I say *"Hey Olvis"*, pause, then ask *"ఏం చేస్తున్నావ్?"*:
+
+| Step | What happens inside |
+|---|---|
+| 1. Sound arrives | The microphone is read in 30 ms blocks. Recording starts when the sound is louder than a fixed minimum and 4× the room's background noise, and keeps the 0.3 s before that so the first syllable isn't lost. |
+| 2. Wake check | After 0.45 s of silence, Whisper transcribes the clip. It must contain something close to "Hey Olvis", be loud enough (RMS 200 or more) and be clear enough (log-probability −1.1 or higher). |
+| 3. Orb turns blue | Olvis records the question until 1.1 s of silence, for up to 20 s. |
+| 4. Language check | The English transcript is unclear, so the language detectors run. If they still say English for a short phrase, the Telugu model transcribes it and Olvis looks for everyday Telugu words. |
+| 5. Orb turns purple | "ఏం చేస్తున్నావ్" matches the small-talk list, so the reply is ready with no AI call. |
+| 6. Orb turns green | The reply is turned into speech and played. The microphone is muted so Olvis doesn't hear itself. |
+| 7. Back to waiting | The orb disappears until the next "Hey Olvis". |
+
+**If it had been a command**, such as *"ఈరోజు వెదర్ ఎలా ఉంది?"*, it would be translated to English and matched against the action rules, and the
+result would be turned back into Telugu. **If it had been an open question**, it would go to Gemma 3 with the last few messages as context.
+That memory holds 6 messages and clears after 5 quiet minutes.
+
 ### Assistant states (the orb)
 
 ```mermaid
@@ -127,7 +164,20 @@ stateDiagram-v2
 
 ---
 
-## 🧰 What I used and how
+## 🧰 Skills and tools
+
+### Skills this project involved
+
+| Area | What it covered |
+|---|---|
+| **Speech AI** | Speech-to-text, wake-word detection, language detection, text-to-speech, Telugu–English mixed speech |
+| **Machine learning** | Synthetic data generation, audio augmentation, hard-negative mining, training a PyTorch classifier, speaker-separated test sets |
+| **Evaluation** | Recall vs false alarms per hour, choosing thresholds, comparing with a baseline, tracing failures on live audio |
+| **Local LLMs** | Running Gemma 3 on a CPU, prompt design, streaming replies, routing requests between rules and the model |
+| **Performance** | Finding bottlenecks from logs and timings, int8 models, memory use |
+| **Software** | Python, threading and audio streams, Windows APIs, on-screen UI, privacy and safety design |
+
+### What I used, how I used it, and what I got
 
 | Part | What I used | How I used it | What I got |
 |---|---|---|---|
@@ -139,6 +189,7 @@ stateDiagram-v2
 | Voice | Microsoft *Shruti* neural voice (`edge-tts`) | Speaks each sentence as soon as it is written | One consistent voice in both languages |
 | Offline voices | Kokoro-82M (English), Meta MMS (Telugu) | Loaded only if the online voice fails | Olvis can still talk without internet |
 | Actions | Python, Windows APIs, Open-Meteo | Rules match a request to a fixed list of safe actions | Predictable commands with no AI guessing in English |
+| Development | Claude Code (AI coding assistant), Git, GitHub | Pair-programming: writing code, running tests and analysing results | A working assistant with its test results documented |
 | Screen orb | Tkinter + Win32 window styles | Transparent, click-through, never takes focus | You can see when it is listening |
 
 **Hardware:** Intel i7-1355U laptop, 16 GB RAM, no GPU.
