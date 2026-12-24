@@ -98,7 +98,7 @@ A video of Olvis in use, in English and Telugu, is coming soon. Until then, the 
 ## 🧠 How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     MIC["🎤 Microphone"] --> VAD["Speech detector<br/>(energy threshold)"]
     VAD --> WAKE["Wake word<br/>Whisper base.en + hotword"]
     WAKE -->|"too quiet / unclear"| SLEEP["😴 ignore"]
